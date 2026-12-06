@@ -1,0 +1,97 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n admin_urls static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {{ media }}
+    <script src="{% static 'admin/js/cancel.js' %}" async></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} delete-confirmation delete-selected-confirmation{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">控制台首页</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+    &rsaquo; 批量删除确认
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="adm-subpage-narrow">
+    <section class="adm-panel">
+        {% if perms_lacking %}
+            <div class="adm-danger-header">
+                <span class="adm-danger-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                    <h2>权限不足，无法执行批量删除</h2>
+                    <p>您的账户缺少删除以下关联对象的权限：</p>
+                </div>
+            </div>
+            <div class="adm-deleted-tree">
+                <ul>{{ perms_lacking|unordered_list }}</ul>
+            </div>
+            <div class="adm-confirm-actions">
+                <a href="#" class="adm-btn adm-btn-secondary cancel-link">返回列表</a>
+            </div>
+        {% elif protected %}
+            <div class="adm-danger-header">
+                <span class="adm-danger-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                </span>
+                <div>
+                    <h2>存在受保护的关联记录</h2>
+                    <p>所选对象包含受保护的依赖项，无法直接删除：</p>
+                </div>
+            </div>
+            <div class="adm-deleted-tree">
+                <ul>{{ protected|unordered_list }}</ul>
+            </div>
+            <div class="adm-confirm-actions">
+                <a href="#" class="adm-btn adm-btn-secondary cancel-link">返回列表</a>
+            </div>
+        {% else %}
+            <div class="adm-danger-header">
+                <span class="adm-danger-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </span>
+                <div>
+                    <h2>确认批量删除所选{{ objects_name }}吗？</h2>
+                    <p>以下选中的记录及其级联关联数据将被永久移除，此操作无法撤销。</p>
+                </div>
+            </div>
+
+            <div class="adm-delete-summary-box">
+                {% include "admin/includes/object_delete_summary.html" %}
+            </div>
+
+            <div class="adm-deleted-tree">
+                <div class="adm-tree-label">待删除对象清单</div>
+                {% for deletable_object in deletable_objects %}
+                <ul>{{ deletable_object|unordered_list }}</ul>
+                {% endfor %}
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {% for obj in queryset %}
+                <input type="hidden" name="{{ action_checkbox_name }}" value="{{ obj.pk|unlocalize }}">
+                {% endfor %}
+                <input type="hidden" name="action" value="delete_selected">
+                <input type="hidden" name="post" value="yes">
+                <div class="adm-confirm-actions">
+                    <a href="#" class="adm-btn adm-btn-secondary cancel-link">取消并返回</a>
+                    <button type="submit" class="adm-btn adm-btn-danger">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        <span>确认批量删除</span>
+                    </button>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

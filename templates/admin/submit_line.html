@@ -1,0 +1,41 @@
+{% load i18n admin_urls %}
+<div class="submit-row adm-submit-bar">
+    {% block submit-row %}
+    <div class="adm-submit-left">
+        {% if show_save %}
+        <button type="submit" name="_save" value="1" class="adm-btn adm-btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>{% translate 'Save' %}</span>
+        </button>
+        {% endif %}
+        {% if show_save_and_continue %}
+        <button type="submit" name="_continue" value="1" class="adm-btn adm-btn-secondary">
+            <span>{% if can_change %}{% translate 'Save and continue editing' %}{% else %}{% translate 'Save and view' %}{% endif %}</span>
+            <kbd class="adm-kbd-inline" data-adm-save-kbd>⌘S</kbd>
+        </button>
+        {% endif %}
+        {% if show_save_and_add_another %}
+        <button type="submit" name="_addanother" value="1" class="adm-btn adm-btn-secondary">
+            {% translate 'Save and add another' %}
+        </button>
+        {% endif %}
+        {% if show_save_as_new %}
+        <button type="submit" name="_saveasnew" value="1" class="adm-btn adm-btn-secondary">
+            {% translate 'Save as new' %}
+        </button>
+        {% endif %}
+        {% if show_close %}
+            {% url opts|admin_urlname:'changelist' as changelist_url %}
+            <a href="{% add_preserved_filters changelist_url %}" class="adm-btn adm-btn-secondary">{% translate 'Close' %}</a>
+        {% endif %}
+    </div>
+
+    {% if show_delete_link and original %}
+        {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+        <a href="{% add_preserved_filters delete_url %}" class="adm-btn adm-btn-danger-soft">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <span>{% translate "Delete" %}</span>
+        </a>
+    {% endif %}
+    {% endblock %}
+</div>

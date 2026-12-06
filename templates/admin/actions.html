@@ -1,0 +1,49 @@
+{% load i18n %}
+<div class="actions adm-actions-bar">
+    {% block actions %}
+    <div class="adm-actions-left">
+        {% block actions-form %}
+        {% for field in action_form %}
+            {% if field.label %}
+            <span class="adm-actions-label">批量操作</span>
+            {{ field }}
+            {% else %}
+            {{ field }}
+            {% endif %}
+        {% endfor %}
+        {% endblock %}
+
+        {% block actions-submit %}
+        <button type="submit" class="adm-btn adm-btn-secondary adm-btn-h36" title="{% translate 'Run the selected action' %}" name="index" value="{{ action_index|default:0 }}">
+            执行操作
+        </button>
+        {% endblock %}
+    </div>
+
+    {% block actions-counter %}
+    {% if actions_selection_counter %}
+    <div class="adm-actions-right">
+        <span class="action-counter adm-selection-pill" data-actions-icnt="{{ cl.result_list|length }}">{{ selection_note }}</span>
+        {% if cl.result_count != cl.result_list|length %}
+        <span class="all hidden adm-selection-pill">{{ selection_note_all }}</span>
+        <span class="question hidden">
+            <a role="button" href="#" class="adm-panel-link" title="{% translate 'Click here to select the objects across all pages' %}">
+                {% blocktranslate with cl.result_count as total_count %}全选共 {{ total_count }} 条{{ module_name }}{% endblocktranslate %}
+            </a>
+        </span>
+        <span class="clear hidden"><a role="button" href="#" class="adm-reset-link">取消选择</a></span>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endblock %}
+    {% endblock %}
+</div>
+<script>
+(function () {
+    document.querySelectorAll('.adm-actions-bar select[name="action"] option[value=""]').forEach(function (opt) {
+        if (opt.textContent.indexOf('---') !== -1) {
+            opt.textContent = '选择批量操作…';
+        }
+    });
+})();
+</script>

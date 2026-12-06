@@ -1,0 +1,33 @@
+{% load i18n %}
+<button type="button" class="theme-toggle" title="切换显示主题（自动 / 浅色 / 深色）" aria-label="切换显示主题">
+    <span class="visually-hidden theme-label-when-auto">{% translate 'Toggle theme (current theme: auto)' %}</span>
+    <span class="visually-hidden theme-label-when-light">{% translate 'Toggle theme (current theme: light)' %}</span>
+    <span class="visually-hidden theme-label-when-dark">{% translate 'Toggle theme (current theme: dark)' %}</span>
+
+    <!-- Auto (跟随系统：半明半暗对比图标) -->
+    <svg aria-hidden="true" class="theme-icon-when-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 3v18"></path>
+        <path d="M12 8l5-3"></path>
+        <path d="M12 12l6.5-3.8"></path>
+        <path d="M12 16l5-3"></path>
+    </svg>
+
+    <!-- Light (浅色模式：太阳图标) -->
+    <svg aria-hidden="true" class="theme-icon-when-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+    </svg>
+
+    <!-- Dark (深色模式：弯月图标) -->
+    <svg aria-hidden="true" class="theme-icon-when-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+</button>

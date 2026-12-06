@@ -1,43 +1,61 @@
 {% extends "base/base.html" %}
 
-{% block body_class %}home-page{% endblock %}
+{% block title %}{{ author.profile.nickname|default:author.username }} 的文章{% endblock %}
 
 {% block content %}
-    <h3 class="mb-4">作者 “{{ author.username }}” 的文章</h3>
-    <p class="text-muted">
-            共发布了 {{ author.blog_posts.count }} 篇文章。
-    </p>
-    {% for post in posts %}
-    <div class="card post-card">
-        {% if post.image %}
-            <a href="{{ post.get_absolute_url }}">
-                <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
-            </a>
-        {% endif %}
-        <div class="card-body">
-            <h2 class="card-title h4"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
-            <p class="post-meta"><i class="far fa-calendar-alt me-2"></i>{{ post.publish|date:"Y-m-d" }}</p>
-            <p class="card-text">{{ post.content|striptags|truncatechars:120 }}</p>
+<div class="surface-card p-4 mb-3">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+        <img src="{{ author.profile.image.url }}"
+             alt="{{ author.username }}"
+             style="width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border);">
+        <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h1 class="h4 fw-semibold mb-0">{{ author.profile.nickname|default:author.username }}</h1>
+                <span class="text-muted" style="font-size: 0.8125rem;">@{{ author.username }}</span>
+            </div>
+            <p class="text-muted mb-2" style="font-size: 0.875rem;">
+                {{ author.profile.bio|default:"这位作者很低调，还没有填写个人简介。" }}
+            </p>
+            <div class="d-flex flex-wrap gap-3 text-muted tabular-nums" style="font-size: 0.8125rem;">
+                <span class="d-inline-flex align-items-center gap-1">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    已发布 <strong style="color: var(--foreground);">{{ page_obj.paginator.count }}</strong> 篇文章
+                </span>
+                {% if author.profile.location %}
+                <span class="d-inline-flex align-items-center gap-1">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {{ author.profile.location }}
+                </span>
+                {% endif %}
+            </div>
         </div>
     </div>
+</div>
+
+<div class="post-feed">
+    {% for post in posts %}
+        {% include "blog/partials/post_card.html" with post=post %}
     {% empty %}
-        <div class="card">
-            <div class="card-body">这位作者还没有发布任何文章。</div>
+    <div class="surface-card empty-state">
+        <div class="empty-state-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
         </div>
+        <h3 class="h6 fw-semibold mb-1" style="color: var(--foreground);">这位作者还没有公开发布任何文章</h3>
+    </div>
     {% endfor %}
+</div>
 
-    {% if is_paginated %}
-    <nav class="mt-4">
-        <ul class="pagination justify-content-center">
-            {% if page_obj.has_previous %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
-            {% endif %}
-            <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
-            {% if page_obj.has_next %}
-                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
-            {% endif %}
-        </ul>
-    </nav>
-    {% endif %}
-
+{% if is_paginated %}
+<nav class="mt-4" aria-label="作者文章分页">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link tabular-nums">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
 {% endblock %}

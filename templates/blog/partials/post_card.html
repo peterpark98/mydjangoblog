@@ -1,0 +1,50 @@
+<article class="article-card" data-spotlight>
+    <div class="article-card-body">
+        <div class="article-meta-top">
+            {% if post.category %}
+            <a href="{% url 'blog:category_posts' post.category.slug %}" class="category-badge">{{ post.category.name }}</a>
+            {% else %}
+            <span class="category-badge">随笔</span>
+            {% endif %}
+            <span class="meta-dot">·</span>
+            <time class="tabular-nums" datetime="{{ post.publish|date:'Y-m-d' }}">{{ post.publish|date:"Y-m-d" }}</time>
+            <span class="meta-dot">·</span>
+            <span>约 {{ post.reading_time }} 分钟阅读</span>
+        </div>
+
+        <h2 class="article-card-title">
+            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+        </h2>
+
+        <p class="article-card-excerpt">
+            {{ post.content|striptags|truncatechars:140 }}
+        </p>
+
+        <div class="article-meta-bottom">
+            <a href="{% url 'blog:author_posts' post.author.username %}" class="author-inline">
+                <img src="{{ post.author.profile.image.url }}" alt="{{ post.author.username }}">
+                <span>{{ post.author.profile.nickname|default:post.author.username }}</span>
+            </a>
+            <div class="article-stats tabular-nums">
+                <span title="阅读量">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    {{ post.views }}
+                </span>
+                <span title="评论数">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    {{ post.comment_count|default:0 }}
+                </span>
+                <a href="{{ post.get_absolute_url }}" class="ct-read-more">
+                    <span>阅读</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if post.image %}
+    <a href="{{ post.get_absolute_url }}" class="article-card-thumb">
+        <img src="{{ post.image.url }}" alt="{{ post.title }}" loading="lazy">
+    </a>
+    {% endif %}
+</article>

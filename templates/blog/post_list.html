@@ -1,44 +1,71 @@
 {% extends "base/base.html" %}
 
-{% block body_class %}home-page{% endblock %}
+{% block title %}{% if category %}{{ category.name }} · 专栏{% else %}全部文章{% endif %}{% endblock %}
 
 {% block content %}
-<h3 class="mb-4">
-    {% if category %}{{ category.name }}{% elif author %}{{ author.username }} 的文章{% else %}所有文章{% endif %}
-</h3>
+<div class="surface-card p-4 mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <div class="text-muted mb-1" style="font-size: 0.78rem; font-weight: 500;">
+                {% if category %}专栏归档{% else %}文章归档{% endif %}
+            </div>
+            <h1 class="h4 fw-semibold mb-0">
+                {% if category %}{{ category.name }}{% else %}全部文章{% endif %}
+            </h1>
+        </div>
+        <span class="ct-badge ct-badge-outline tabular-nums" style="padding: 0.25rem 0.65rem;">
+            共 {{ page_obj.paginator.count }} 篇
+        </span>
+    </div>
+</div>
 
-{% for post in posts %}
-<div class="card post-card">
-    {% if post.image %}
-    <a href="{{ post.get_absolute_url }}">
-        {# 这里是关键修复：为 <img> 标签添加了 "card-img-top" 类 #}
-        <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
+{% if categories %}
+<div class="category-chips" role="tablist" aria-label="文章分类筛选">
+    <a href="{% url 'blog:post_list' %}" class="chip {% if not category %}active{% endif %}">全部</a>
+    {% for cat in categories %}
+    <a href="{% url 'blog:category_posts' cat.slug %}" class="chip {% if category and category.pk == cat.pk %}active{% endif %}">
+        <span>{{ cat.name }}</span>
+        <span class="chip-count tabular-nums">{{ cat.post_count }}</span>
     </a>
-    {% endif %}
-    <div class="card-body">
-        <h2 class="card-title h4"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
-        <p class="post-meta">{{ post.publish|date:"Y-m-d" }}</p>
-        {# 同时为您加上了文章摘要，与首页保持一致 #}
-        <p class="card-text">{{ post.content|striptags|truncatechars:100 }}</p>
-    </div>
+    {% endfor %}
 </div>
-{% empty %}
-<div class="card">
-    <div class="card-body">
-        <p>这里还没有任何文章。</p>
+{% endif %}
+
+<div class="post-feed">
+    {% for post in posts %}
+        {% include "blog/partials/post_card.html" with post=post %}
+    {% empty %}
+    <div class="surface-card empty-state">
+        <div class="empty-state-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+        </div>
+        <h3 class="h6 fw-semibold mb-1" style="color: var(--foreground);">该栏目下暂无已发布文章</h3>
+        <p class="small mb-0">去看看其他分类或稍后再来吧。</p>
     </div>
+    {% endfor %}
 </div>
-{% endfor %}
 
 {% if is_paginated %}
-<nav class="mt-4">
+<nav class="mt-4" aria-label="文章列表分页">
     <ul class="pagination justify-content-center">
         {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">上一页</span></li>
         {% endif %}
-        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link tabular-nums">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item"><a class="page-link tabular-nums" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
         {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">下一页</span></li>
         {% endif %}
     </ul>
 </nav>

@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block bodyclass %}{{ block.super }} login adm-login-page{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="adm-login-card" style="text-align: center;">
+    <div class="adm-login-top">
+        <span class="adm-logo-dot adm-logo-lg">J</span>
+        <h1>已安全退出控制台</h1>
+        <p>感谢今日的创作与打理，您的管理会话已安全结束。</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.25rem;">
+        <a href="{% url 'admin:index' %}" class="adm-btn adm-btn-primary" style="justify-content: center;">
+            重新登录后台
+        </a>
+        <a href="/" class="adm-btn adm-btn-secondary" style="justify-content: center;">
+            返回博客前台首页
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% load i18n %}
+{% if app_list %}
+    {% for app in app_list %}
+    <div class="app-{{ app.app_label }} adm-sidebar-group{% if app.app_url in request.path|urlencode %} current-app{% endif %}">
+        <table class="adm-sidebar-table">
+            <caption>
+                <a href="{{ app.app_url }}" class="section">{{ app.name }}</a>
+            </caption>
+            <thead class="visually-hidden">
+                <tr>
+                    <th scope="col">{% translate 'Model name' %}</th>
+                    <th scope="col">{% translate 'Add link' %}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for model in app.models %}
+                {% with model_name=model.object_name|lower %}
+                <tr class="model-{{ model_name }}{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+                    <th scope="row" id="{{ app.app_label }}-{{ model_name }}">
+                        {% if model.admin_url %}
+                        <a href="{{ model.admin_url }}"{% if model.admin_url in request.path|urlencode %} aria-current="page"{% endif %}>{{ model.name }}</a>
+                        {% else %}
+                        <span>{{ model.name }}</span>
+                        {% endif %}
+                    </th>
+                    <td class="adm-sidebar-add-cell">
+                        {% if model.add_url %}
+                        <a href="{{ model.add_url }}" class="adm-sidebar-plus" title="新增{{ model.name }}" aria-label="新增{{ model.name }}">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 5v14"></path>
+                                <path d="M5 12h14"></path>
+                            </svg>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endwith %}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+{% else %}
+    <p class="adm-muted">{% translate 'You don’t have permission to view or edit anything.' %}</p>
+{% endif %}

@@ -1,0 +1,264 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard adm-dashboard-page{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="adm-studio-shell">
+    <!-- 顶部欢迎横幅与快捷动作 (Creative Tim Workspace Header) -->
+    <section class="adm-hero-banner">
+        <div class="adm-hero-copy">
+            <div class="adm-eyebrow">
+                <span class="adm-live-dot" aria-hidden="true"></span>
+                <span>Creator Workspace</span>
+            </div>
+            <h1>你好，{{ user.profile.nickname|default:user.username }}</h1>
+            <p>欢迎回到博客管理控制台。在这里统筹全站文章发布、专栏规划、读者评论审核与账户权限。</p>
+        </div>
+        <div class="adm-hero-actions">
+            <a href="{% url 'admin:blog_post_add' %}" class="adm-btn adm-btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                <span>新建文章</span>
+            </a>
+            <a href="{% url 'admin:blog_category_add' %}" class="adm-btn adm-btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><line x1="12" x2="12" y1="10" y2="16"/><line x1="9" x2="15" y1="13" y2="13"/></svg>
+                <span>新建分类</span>
+            </a>
+            <a href="/" target="_blank" rel="noopener" class="adm-btn adm-btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                <span>打开博客首页</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- 四宫格核心指标卡片 (AGENTS.md §6.2 KPI Cards) -->
+    <section class="adm-kpi-grid">
+        <a href="{% url 'admin:blog_post_changelist' %}" class="adm-kpi-card">
+            <div class="adm-kpi-top">
+                <span class="adm-kpi-label">已发布文章</span>
+                <span class="adm-kpi-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+            </div>
+            <div class="adm-kpi-value">{{ dashboard_stats.published_posts|default:0 }}</div>
+            <div class="adm-kpi-sub">另有 <strong>{{ dashboard_stats.draft_posts|default:0 }}</strong> 篇草稿待完善</div>
+        </a>
+
+        <a href="{% url 'admin:blog_post_changelist' %}?o=-5" class="adm-kpi-card">
+            <div class="adm-kpi-top">
+                <span class="adm-kpi-label">累计总阅读量</span>
+                <span class="adm-kpi-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+            </div>
+            <div class="adm-kpi-value">{{ dashboard_stats.total_views|default:0 }}</div>
+            <div class="adm-kpi-sub">覆盖 <strong>{{ dashboard_stats.total_categories|default:0 }}</strong> 个主题专栏</div>
+        </a>
+
+        <a href="{% url 'admin:blog_comment_changelist' %}" class="adm-kpi-card">
+            <div class="adm-kpi-top">
+                <span class="adm-kpi-label">公开互动评论</span>
+                <span class="adm-kpi-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </span>
+            </div>
+            <div class="adm-kpi-value">{{ dashboard_stats.active_comments|default:0 }}</div>
+            <div class="adm-kpi-sub">未读站内通知 <strong>{{ dashboard_stats.unread_notifications|default:0 }}</strong> 条</div>
+        </a>
+
+        <a href="{% url 'admin:auth_user_changelist' %}" class="adm-kpi-card">
+            <div class="adm-kpi-top">
+                <span class="adm-kpi-label">注册用户总数</span>
+                <span class="adm-kpi-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+            </div>
+            <div class="adm-kpi-value">{{ dashboard_stats.total_users|default:0 }}</div>
+            <div class="adm-kpi-sub">管理用户权限与个人资料</div>
+        </a>
+    </section>
+
+    <!-- 双栏主工作区 -->
+    <div class="adm-workspace-grid">
+        <!-- 左栏：最新文章 & 最新评论 -->
+        <div class="adm-workspace-main">
+            <section class="adm-panel">
+                <div class="adm-panel-header">
+                    <div>
+                        <h2>最近更新的文章</h2>
+                        <p>按最后编辑时间排序，点击标题即可快速编辑</p>
+                    </div>
+                    <a href="{% url 'admin:blog_post_changelist' %}" class="adm-panel-link">
+                        <span>全部文章</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+
+                {% if recent_posts %}
+                <div class="adm-table-wrap">
+                    <table class="adm-clean-table">
+                        <thead>
+                            <tr>
+                                <th>文章标题</th>
+                                <th>状态</th>
+                                <th>专栏</th>
+                                <th>阅读</th>
+                                <th>更新时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for post in recent_posts %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'admin:blog_post_change' post.pk %}" class="adm-row-title">{{ post.title|truncatechars:34 }}</a>
+                                </td>
+                                <td>
+                                    {% if post.status == 'published' %}
+                                    <span class="adm-badge adm-badge-dot adm-badge-success">已发布</span>
+                                    {% else %}
+                                    <span class="adm-badge adm-badge-dot adm-badge-warning">草稿</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if post.category %}
+                                    <span class="adm-badge adm-badge-secondary">{{ post.category.name }}</span>
+                                    {% else %}
+                                    <span class="adm-badge adm-badge-outline">未分类</span>
+                                    {% endif %}
+                                </td>
+                                <td class="adm-tabular">{{ post.views }}</td>
+                                <td class="adm-muted adm-tabular">{{ post.updated|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="adm-empty-box">暂无文章记录，点击右上角「新建文章」开始创作。</div>
+                {% endif %}
+            </section>
+
+            <section class="adm-panel">
+                <div class="adm-panel-header">
+                    <div>
+                        <h2>最新读者评论</h2>
+                        <p>实时掌握站内讨论动态，点击可快速审核或管理</p>
+                    </div>
+                    <a href="{% url 'admin:blog_comment_changelist' %}" class="adm-panel-link">
+                        <span>管理评论</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+
+                {% if recent_comments %}
+                <div class="adm-comment-feed">
+                    {% for c in recent_comments %}
+                    <a href="{% url 'admin:blog_comment_change' c.pk %}" class="adm-comment-row">
+                        <div class="adm-comment-meta">
+                            <span class="adm-comment-author">
+                                {% if c.user %}
+                                    {{ c.user.profile.nickname|default:c.user.username }}
+                                {% else %}
+                                    已删除用户
+                                {% endif %}
+                            </span>
+                            <span class="adm-muted">评论于《{{ c.post.title|truncatechars:22 }}》</span>
+                            <span class="adm-comment-time adm-tabular">{{ c.created_on|date:"m-d H:i" }}</span>
+                        </div>
+                        <div class="adm-comment-text">{{ c.content|truncatechars:72 }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="adm-empty-box">暂时还没有读者评论。</div>
+                {% endif %}
+            </section>
+        </div>
+
+        <!-- 右栏：全部数据模型导航 & 最近操作审计 -->
+        <div class="adm-workspace-side">
+            <section class="adm-panel">
+                <div class="adm-panel-header">
+                    <div>
+                        <h2>系统模块与数据表</h2>
+                        <p>快速进入各业务模型进行增删改查</p>
+                    </div>
+                </div>
+
+                <div class="adm-app-groups">
+                    {% for app in app_list %}
+                    <div class="adm-app-block">
+                        <div class="adm-app-label">{{ app.name }}</div>
+                        <div class="adm-model-list">
+                            {% for model in app.models %}
+                            <div class="adm-model-item">
+                                {% if model.admin_url %}
+                                <a href="{{ model.admin_url }}" class="adm-model-name">{{ model.name }}</a>
+                                {% else %}
+                                <span class="adm-model-name">{{ model.name }}</span>
+                                {% endif %}
+                                <div class="adm-model-btns">
+                                    {% if model.add_url %}
+                                    <a href="{{ model.add_url }}" class="adm-mini-btn" title="新增{{ model.name }}">
+                                        <span>+ 新增</span>
+                                    </a>
+                                    {% endif %}
+                                    {% if model.admin_url %}
+                                    <a href="{{ model.admin_url }}" class="adm-mini-btn adm-mini-ghost">管理</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="adm-empty-box">当前账号暂无可管理的模块权限。</div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="adm-panel">
+                <div class="adm-panel-header">
+                    <div>
+                        <h2>最近操作记录</h2>
+                        <p>当前管理员最近的后台变更历史</p>
+                    </div>
+                </div>
+
+                {% get_admin_log 8 as admin_log for_user user %}
+                {% if admin_log %}
+                <ul class="adm-timeline">
+                    {% for entry in admin_log %}
+                    <li class="adm-timeline-item">
+                        <span class="adm-tl-dot {% if entry.is_addition %}adm-tl-add{% elif entry.is_deletion %}adm-tl-del{% else %}adm-tl-edit{% endif %}"></span>
+                        <div class="adm-tl-body">
+                            <div class="adm-tl-title">
+                                {% if entry.is_deletion or not entry.get_admin_url %}
+                                    <span>{{ entry.object_repr }}</span>
+                                {% else %}
+                                    <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                                {% endif %}
+                            </div>
+                            <div class="adm-tl-meta">
+                                {% if entry.is_addition %}新增{% elif entry.is_change %}修改{% elif entry.is_deletion %}删除{% endif %}
+                                {% if entry.content_type %} · {{ entry.content_type.name }}{% endif %}
+                                · {{ entry.action_time|timesince }}前
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="adm-empty-box">暂无后台操作日志。</div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

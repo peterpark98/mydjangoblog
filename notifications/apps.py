@@ -1,9 +1,10 @@
 from django.apps import AppConfig
 
+
 class NotificationsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'notifications'
+    verbose_name = '互动消息通知'
 
-    # 重写 ready 方法来导入并连接信号
     def ready(self):
-        import notifications.signals
+        import notifications.signals  # noqa: F401

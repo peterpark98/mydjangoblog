@@ -1,40 +1,77 @@
-<div class="d-flex {% if comment.level > 0 %}ms-4 ms-md-5{% endif %} mt-4" id="comment-{{ comment.pk }}">
-    <div class="flex-shrink-0">
-        <img class="rounded-circle" src="{{ comment.user.profile.image.url }}" alt="{{ comment.user.username }}" width="60" height="60">
-    </div>
-    <div class="ms-3 flex-grow-1">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <span class="fw-bold">{{ comment.user.profile.nickname|default:comment.user.username }}</span>
-                {% if comment.parent %}
-                    <span class="text-muted mx-1">回复</span>
-                    <span class="fw-bold">{{ comment.parent.user.profile.nickname|default:comment.parent.user.username }}</span>
-                {% endif %}
-            </div>
-            <small class="text-muted">{{ comment.created_on|date:"Y-m-d H:i" }}</small>
-        </div>
-
-        {% if comment.parent %}
-        <div class="alert alert-light p-2 mt-2 mb-2">
-            <p class="mb-0 small text-muted fst-italic">
-                "{{ comment.parent.content|striptags|truncatewords:20 }}"
-            </p>
-        </div>
-        {% endif %}
-        
-        <p class="mt-2">{{ comment.content|linebreaksbr }}</p>
-
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <button class="btn btn-sm btn-link text-decoration-none reply-btn" data-comment-id="{{ comment.pk }}" data-username="{{ comment.user.profile.nickname|default:comment.user.username }}">回复</button>
-            </div>
-            {% if request.user == comment.user %}
-            <div>
-                <a href="{% url 'blog:delete_comment' comment.pk %}" class="btn btn-sm btn-link text-decoration-none text-danger">删除</a>
-            </div>
+<div class="comment-item {% if comment.level == 1 %}comment-indent-1{% elif comment.level == 2 %}comment-indent-2{% elif comment.level >= 3 %}comment-indent-3{% endif %}" id="comment-{{ comment.pk }}">
+    <div class="d-flex gap-3">
+        <div class="flex-shrink-0">
+            {% if comment.user %}
+            <img class="comment-avatar" src="{{ comment.user.profile.image.url }}" alt="{{ comment.user.username }}" loading="lazy">
+            {% else %}
+            <span class="comment-avatar-deleted" title="该评论已删除">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/></svg>
+            </span>
             {% endif %}
         </div>
-        
-        <div class="reply-form-container mt-3" id="reply-form-container-{{ comment.pk }}" style="display: none;"></div>
+
+        <div class="flex-grow-1 min-w-0">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div style="font-size: 0.875rem;">
+                    {% if comment.user %}
+                    <a href="{% url 'blog:author_posts' comment.user.username %}" class="fw-semibold">
+                        {{ comment.user.profile.nickname|default:comment.user.username }}
+                    </a>
+                    {% if comment.user == post.author %}
+                    <span class="ct-badge ct-badge-brand ms-1" style="font-size: 0.68rem; padding: 0.06rem 0.42rem;">作者</span>
+                    {% endif %}
+                    {% else %}
+                    <span class="text-muted fst-italic">已删除评论</span>
+                    {% endif %}
+
+                    {% if comment.parent %}
+                    <span class="text-muted mx-1">回复</span>
+                    {% if comment.parent.user %}
+                    <span class="fw-medium">@{{ comment.parent.user.profile.nickname|default:comment.parent.user.username }}</span>
+                    {% else %}
+                    <span class="text-muted">原评论</span>
+                    {% endif %}
+                    {% endif %}
+                </div>
+                <time class="text-muted tabular-nums" style="font-size: 0.75rem;">{{ comment.created_on|date:"Y-m-d H:i" }}</time>
+            </div>
+
+            {% if comment.parent %}
+            <div class="comment-quote">
+                {{ comment.parent.content|striptags|truncatechars:80 }}
+            </div>
+            {% endif %}
+
+            {% if comment.user %}
+            <div class="mt-2 mb-2" style="font-size: 0.875rem; line-height: 1.65;">
+                {{ comment.content|linebreaksbr }}
+            </div>
+            {% else %}
+            <div class="mt-2 mb-2 text-muted fst-italic" style="font-size: 0.875rem;">
+                {{ comment.content }}
+            </div>
+            {% endif %}
+
+            <div class="d-flex align-items-center gap-1">
+                {% if comment.user and request.user.is_authenticated %}
+                <button type="button"
+                        class="btn-inline-action reply-btn"
+                        data-comment-id="{{ comment.pk }}"
+                        data-username="{{ comment.user.profile.nickname|default:comment.user.username }}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                    <span>回复</span>
+                </button>
+                {% endif %}
+
+                {% if comment.user and request.user == comment.user %}
+                <a href="{% url 'blog:delete_comment' comment.pk %}" class="btn-inline-action btn-inline-danger">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    <span>删除</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="reply-form-container mt-3" id="reply-form-container-{{ comment.pk }}" style="display: none;"></div>
+        </div>
     </div>
 </div>

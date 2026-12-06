@@ -1,0 +1,67 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
+{{ form.media }}
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login adm-login-page{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="adm-login-card">
+    <div class="adm-login-top">
+        <span class="adm-logo-dot adm-logo-lg">J</span>
+        <h1>创作与管理控制台</h1>
+        <p>请使用管理员或工作人员账号登录 Jiewen's Blog 后台</p>
+    </div>
+
+    {% if form.errors and not form.non_field_errors %}
+    <div class="adm-login-alert">
+        请检查并修正下方输入的账号或密码。
+    </div>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+    <div class="adm-login-alert">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <div class="adm-login-alert">
+        当前登录的账号 <strong>{{ username }}</strong> 没有后台管理权限，请切换管理员账号登录。
+    </div>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form" novalidate>
+        {% csrf_token %}
+        <div class="adm-login-field">
+            <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+        <div class="adm-login-field">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+            <input type="hidden" name="next" value="{{ next }}">
+        </div>
+
+        <button type="submit" class="adm-login-submit">
+            登录管理后台
+        </button>
+    </form>
+
+    <div class="adm-login-footer">
+        <a href="/">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>返回博客前台首页</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

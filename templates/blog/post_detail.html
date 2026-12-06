@@ -1,93 +1,179 @@
-{% extends 'base/base.html' %}
+{% extends "base/base.html" %}
 {% load static %}
-{% load custom_filters %}
 
 {% block title %}{{ post.title }}{% endblock %}
 
+{% block extra_css %}
+<link id="prism-dark-theme" href="{% static 'css/vendor/prism-one-dark.min.css' %}" rel="stylesheet" disabled>
+<link id="prism-light-theme" href="{% static 'css/vendor/prism-one-light.min.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/vendor/prism-line-numbers.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/vendor/prism-toolbar.min.css' %}">
+{% endblock %}
+
+{% block top_progress %}
+<div id="readingProgressBar" class="reading-progress-bar"></div>
+{% endblock %}
+
 {% block content_area %}
-<div class="col-12 col-lg-8 post-full-content">
-    <div class="card fade-in-up">
-        <header class="card-header text-center bg-transparent border-0 pt-4">
-            <h1 class="mb-3 h2">{{ post.title }}</h1>
-            <p class="text-muted small">
-                作者：<a href="{% url 'blog:author_posts' post.author.username %}">{{ post.author.profile.nickname|default:post.author.username }}</a> •
-                发布于 {{ post.publish|date:"Y-m-d" }} •
-                分类：<a href="{% url 'blog:category_posts' post.category.slug }}">{{ post.category }}</a> •
-                阅读量: {{ post.views }}
-            </p>
+<div class="col-12 col-lg-8">
+    <article class="article-detail-card">
+        <header class="article-header">
+            <div class="d-flex flex-wrap align-items-center gap-2 text-muted" style="font-size: 0.8125rem;">
+                <a href="{% url 'home' %}" class="text-muted">首页</a>
+                <span>/</span>
+                {% if post.category %}
+                <a href="{% url 'blog:category_posts' post.category.slug %}" class="category-badge">{{ post.category.name }}</a>
+                {% else %}
+                <span class="category-badge">随笔</span>
+                {% endif %}
+            </div>
+
+            <h1 class="article-detail-title">{{ post.title }}</h1>
+
+            <div class="article-byline">
+                <div class="byline-author">
+                    <a href="{% url 'blog:author_posts' post.author.username %}">
+                        <img src="{{ post.author.profile.image.url }}" alt="{{ post.author.username }}">
+                    </a>
+                    <div>
+                        <a href="{% url 'blog:author_posts' post.author.username %}" class="byline-author-name">
+                            {{ post.author.profile.nickname|default:post.author.username }}
+                        </a>
+                        <div class="byline-submeta tabular-nums">
+                            发布于 {{ post.publish|date:"Y年m月d日" }}
+                            <span class="mx-1">·</span>
+                            约 {{ post.reading_time }} 分钟阅读
+                            <span class="mx-1">·</span>
+                            {{ post.views }} 次阅读
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.is_authenticated and user == post.author %}
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'blog:post_update' post.pk %}" class="btn-ghost small">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        <span>编辑</span>
+                    </a>
+                    <a href="{% url 'blog:post_delete' post.pk %}" class="btn-danger-soft small">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        <span>删除</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
         </header>
 
         {% if post.image %}
-            <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}" style="max-height: 450px; object-fit: cover;">
+        <div class="article-cover-hero">
+            <img src="{{ post.image.url }}" alt="{{ post.title }}">
+        </div>
         {% endif %}
 
-        <div class="card-body p-4 p-md-5 content-body">
+        <div class="prose-content">
             {{ post.content|safe }}
         </div>
+    </article>
 
-        {% if user.is_authenticated and user == post.author %}
-        <div class="card-footer bg-transparent text-end border-0 pb-4">
-            <a href="{% url 'blog:post_update' post.pk %}" class="btn btn-sm btn-outline-primary">编辑</a>
-            <a href="{% url 'blog:post_delete' post.pk %}" class="btn btn-sm btn-outline-danger">删除</a>
+    {% if related_posts %}
+    <section class="surface-card p-4 mt-3">
+        <div class="d-flex align-items-center gap-2 mb-3 pb-2" style="border-bottom: 1px solid var(--border);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted-foreground);"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <h3 class="h6 fw-semibold mb-0">延伸阅读</h3>
         </div>
-        {% endif %}
-    </div>
-
-    <div class="comments-section mt-5 card fade-in-up">
-        <div class="card-body">
-            <h4 class="mb-4" id="comments-title">{{ comments.paginator.count }} 条评论</h4>
-
-            <div id="comment-list">
-                {% for comment in comments %}
-                    {% include 'blog/partials/comment.html' with comment=comment %}
-                {% endfor %}
+        <div class="row g-3">
+            {% for rel in related_posts %}
+            <div class="col-12 col-md-4">
+                <a href="{{ rel.get_absolute_url }}" class="d-block p-3 h-100" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);">
+                    <div class="fw-medium mb-2" style="font-size: 0.875rem; line-height: 1.45;">{{ rel.title|truncatechars:42 }}</div>
+                    <div class="text-muted tabular-nums" style="font-size: 0.75rem;">{{ rel.publish|date:"Y-m-d" }} · {{ rel.views }} 阅读</div>
+                </a>
             </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
-            <div class="card mt-4" id="main-comment-form-container">
-                <div class="card-body">
-                    <h5 class="card-title" id="comment-form-title">发表评论</h5>
-                    
-                    <form id="commentForm" method="post" class="mt-4 prevent-double-submit">
-                        {% csrf_token %}
-                        <input type="hidden" name="parent_id" id="parentId">
-                        <div class="mb-3">
-                            {{ comment_form.content }}
-                        </div>
-                        <button type="submit" class="btn btn-primary submit-btn">提交评论</button>
-                    </form>
-                    
+    <section class="comments-card" id="comments">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2" style="border-bottom: 1px solid var(--border);">
+            <h3 class="h6 fw-semibold mb-0" id="comments-title">
+                评论交流 <span class="text-muted fw-normal tabular-nums">({{ comments.paginator.count }})</span>
+            </h3>
+        </div>
+
+        <div id="main-comment-form-container" class="mb-4 p-3" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="fw-medium" style="font-size: 0.875rem;" id="comment-form-title">发表评论</span>
+                <button type="button" id="cancelReplyBtn" class="btn-inline-action d-none">
+                    取消回复
+                </button>
+            </div>
+            <div id="main-comment-form-mount">
+                {% if user.is_authenticated %}
+                <form id="commentForm" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent_id" id="parentId">
+                    <div class="mb-2">
+                        {{ comment_form.content }}
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn-brand submit-btn">发表评论</button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="py-2 text-center text-muted" style="font-size: 0.875rem;">
+                    请先 <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="fw-semibold text-decoration-underline">登录</a> 后参与评论讨论
                 </div>
+                {% endif %}
             </div>
-
-            {% if comments.paginator.num_pages > 1 %}
-            <nav aria-label="Page navigation" class="mt-4">
-                <ul class="pagination justify-content-center">
-                    {% if comments.has_previous %}
-                        <li class="page-item"><a class="page-link" href="?page={{ comments.previous_page_number }}#comments">上一页</a></li>
-                    {% else %}
-                        <li class="page-item disabled"><span class="page-link">上一页</span></li>
-                    {% endif %}
-                    {% for i in comments.paginator.page_range %}
-                        {% if comments.number == i %}
-                            <li class="page-item active" aria-current="page"><span class="page-link">{{ i }}</span></li>
-                        {% else %}
-                            <li class="page-item"><a class="page-link" href="?page={{ i }}#comments">{{ i }}</a></li>
-                        {% endif %}
-                    {% endfor %}
-                    {% if comments.has_next %}
-                        <li class="page-item"><a class="page-link" href="?page={{ comments.next_page_number }}#comments">下一页</a></li>
-                    {% else %}
-                        <li class="page-item disabled"><span class="page-link">下一页</span></li>
-                    {% endif %}
-                </ul>
-            </nav>
-            {% endif %}
-
         </div>
-    </div>
+
+        <div id="comment-list">
+            {% for comment in comments %}
+                {% include "blog/partials/comment.html" with comment=comment post=post %}
+            {% empty %}
+            <div class="text-center py-4 text-muted" style="font-size: 0.875rem;">
+                暂无评论，来抢第一个沙发吧！
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if comments.paginator.num_pages > 1 %}
+        <nav aria-label="评论分页" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if comments.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ comments.previous_page_number }}#comments">上一页</a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">上一页</span></li>
+                {% endif %}
+                {% for i in comments.paginator.page_range %}
+                    {% if comments.number == i %}
+                    <li class="page-item active"><span class="page-link tabular-nums">{{ i }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link tabular-nums" href="?page={{ i }}#comments">{{ i }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if comments.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ comments.next_page_number }}#comments">下一页</a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">下一页</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </section>
 </div>
 
-<div class="col-lg-4 d-none d-lg-block">
-    {% include 'partials/right_sidebar.html' %}
+<div class="col-12 col-lg-4">
+    {% include "partials/right_sidebar.html" %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/vendor/prism.min.js' %}"></script>
+<script src="{% static 'js/vendor/prism-autoloader.min.js' %}"></script>
+<script src="{% static 'js/vendor/prism-line-numbers.min.js' %}"></script>
+<script src="{% static 'js/vendor/prism-toolbar.min.js' %}"></script>
+<script src="{% static 'js/vendor/prism-copy-to-clipboard.min.js' %}"></script>
+<script src="{% static 'js/vendor/prism-show-language.min.js' %}"></script>
 {% endblock %}

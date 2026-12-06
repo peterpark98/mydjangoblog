@@ -1,0 +1,26 @@
+{% load i18n %}
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="展开或收起侧边导航" title="展开/收起侧边栏"></button>
+<nav class="sticky" id="nav-sidebar" aria-label="后台导航菜单">
+    <a href="{% url 'admin:index' %}" class="adm-nav-overview-link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span>控制台总览</span>
+    </a>
+
+    <div class="adm-nav-filter-wrap">
+        <svg class="adm-nav-filter-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="search"
+               id="nav-filter"
+               placeholder="快速筛选菜单…"
+               aria-label="{% translate 'Filter navigation items' %}">
+    </div>
+
+    {% include 'admin/app_list.html' with app_list=available_apps show_changelinks=False %}
+</nav>

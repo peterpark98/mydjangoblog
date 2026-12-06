@@ -1,0 +1,26 @@
+# Python & Virtual Environment
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Environment Variables
+.env
+
+# Django Database & Static Artifacts
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+
+# User Uploaded Media (preserve default profile avatar)
+media/*
+!media/profile_pics/
+!media/profile_pics/default.jpg
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

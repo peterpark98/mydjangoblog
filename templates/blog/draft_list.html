@@ -1,42 +1,63 @@
 {% extends "base/base.html" %}
 
+{% block title %}我的草稿箱{% endblock %}
+
 {% block content %}
-<h3 class="mb-4">我的草稿</h3>
+<div class="surface-card p-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div>
+        <h1 class="h4 fw-semibold mb-1">我的草稿箱</h1>
+        <p class="text-muted mb-0" style="font-size: 0.875rem;">仅您本人可见，完善后可随时正式发布</p>
+    </div>
+    <a href="{% url 'blog:post_create' %}" class="btn-brand">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <span>新建文章</span>
+    </a>
+</div>
 
-{% for post in drafts %}
-<div class="card post-card mb-4">
-    <div class="card-body">
-        <h2 class="card-title h4"><a href="{% url 'blog:post_update' post.pk %}">{{ post.title }}</a></h2>
-        <p class="post-meta">最后更新于: {{ post.updated|date:"Y-m-d H:i" }}</p>
-        <p class="card-text">{{ post.content|striptags|truncatechars:100 }}</p>
-        <div class="d-flex gap-2">
-            <a href="{% url 'blog:post_update' post.pk %}" class="btn btn-primary btn-sm">编辑草稿</a>
-            {# 新增的删除按钮，指向 PostDeleteView #}
-            <a href="{% url 'blog:post_delete' post.pk %}" class="btn btn-danger btn-sm">删除</a>
+<div class="post-feed">
+    {% for post in drafts %}
+    <div class="surface-card p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 0.8125rem;">
+                <span class="ct-status-badge ct-status-amber">草稿</span>
+                {% if post.category %}
+                <span>· {{ post.category.name }}</span>
+                {% endif %}
+                <span class="tabular-nums">· 最后保存于 {{ post.updated|date:"Y-m-d H:i" }}</span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'blog:post_update' post.pk %}" class="btn-ghost small">继续编辑</a>
+                <a href="{% url 'blog:post_delete' post.pk %}" class="btn-danger-soft small">删除</a>
+            </div>
         </div>
+        <h2 class="h5 fw-semibold mb-2">
+            <a href="{% url 'blog:post_update' post.pk %}">{{ post.title }}</a>
+        </h2>
+        <p class="text-muted mb-0" style="font-size: 0.875rem;">{{ post.content|striptags|truncatechars:130 }}</p>
     </div>
-</div>
-{% empty %}
-<div class="card">
-    <div class="card-body">
-        <p>您还没有任何草稿。</p>
+    {% empty %}
+    <div class="surface-card empty-state">
+        <div class="empty-state-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h3 class="h6 fw-semibold mb-1" style="color: var(--foreground);">草稿箱空空如也</h3>
+        <p class="small mb-3">有新的写作点子？随时记录下来吧。</p>
+        <a href="{% url 'blog:post_create' %}" class="btn-brand">开始写作</a>
     </div>
+    {% endfor %}
 </div>
-{% endfor %}
 
-{# 分页逻辑 (与 post_list.html 相同) #}
 {% if is_paginated %}
-<nav class="mt-4">
+<nav class="mt-4" aria-label="草稿分页">
     <ul class="pagination justify-content-center">
         {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
         {% endif %}
-        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        <li class="page-item disabled"><span class="page-link tabular-nums">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
         {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
         {% endif %}
     </ul>
 </nav>
 {% endif %}
-
 {% endblock %}

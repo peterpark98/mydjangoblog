@@ -1,0 +1,38 @@
+<div class="ct-file-dropzone adm-file-dropzone" data-ct-dropzone>
+    {% if widget.is_initial %}
+    <div class="ct-dropzone-current">
+        <a href="{{ widget.value.url }}" target="_blank" rel="noopener" class="ct-dropzone-thumb-wrap">
+            <img src="{{ widget.value.url }}" alt="" class="ct-dropzone-thumb" onerror="this.parentElement.style.display='none'">
+        </a>
+        <div class="ct-dropzone-meta">
+            <div class="ct-dropzone-current-label">当前已上传文件</div>
+            <a href="{{ widget.value.url }}" target="_blank" rel="noopener" class="ct-dropzone-filelink">{{ widget.value }}</a>
+        </div>
+        {% if not widget.required %}
+        <label class="ct-dropzone-clear clearable-file-input" for="{{ widget.checkbox_id }}">
+            <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}{% if widget.attrs.checked %} checked{% endif %}>
+            <span>清除当前文件</span>
+        </label>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="ct-dropzone-live" data-ct-live-preview hidden>
+        <img alt="新图片预览" class="ct-dropzone-thumb" data-ct-live-img>
+        <div class="ct-dropzone-meta">
+            <div class="ct-dropzone-current-label">已选择新文件</div>
+            <div class="ct-dropzone-filename" data-ct-filename></div>
+        </div>
+    </div>
+
+    <label class="ct-dropzone-area" {% if widget.attrs.id %}for="{{ widget.attrs.id }}"{% endif %} data-ct-drop-area>
+        <span class="ct-dropzone-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+        </span>
+        <span class="ct-dropzone-copy">
+            <span class="ct-dropzone-title"><strong>点击上传</strong> 或将图片拖拽到此处</span>
+            <span class="ct-dropzone-hint">支持 JPG / PNG / WebP，保存时自动裁剪压缩</span>
+        </span>
+        <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+    </label>
+</div>

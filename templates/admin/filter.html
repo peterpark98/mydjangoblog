@@ -1,0 +1,11 @@
+{% load i18n %}
+<div class="adm-filter-group" data-filter-title="{{ title }}">
+    <span class="adm-filter-label">{{ title }}：</span>
+    <div class="adm-filter-pills">
+        {% for choice in choices %}
+        <a href="{{ choice.query_string|iriencode }}" class="adm-filter-chip{% if choice.selected %} active{% endif %}">
+            {{ choice.display }}
+        </a>
+        {% endfor %}
+    </div>
+</div>

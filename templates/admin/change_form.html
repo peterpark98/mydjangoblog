@@ -1,0 +1,122 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block title %}{% if errors %}{% translate "Error:" %} {% endif %}{{ block.super }}{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<script src="{% url 'admin:jsi18n' %}"></script>
+{{ media }}
+{% endblock %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-form adm-studio-editor{% endblock %}
+
+{% if not is_popup %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">控制台首页</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; {% if has_view_permission %}<a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>{% else %}{{ opts.verbose_name_plural|capfirst }}{% endif %}
+    &rsaquo; {% if add %}新建{{ opts.verbose_name }}{% else %}{{ original|truncatechars:36 }}{% endif %}
+</div>
+{% endblock %}
+{% endif %}
+
+{% block content %}
+<div id="content-main">
+    {% if not is_popup %}
+    <div class="adm-editor-topbar">
+        <div class="adm-editor-title-group">
+            {% if has_view_permission %}
+            <a href="{% url opts|admin_urlname:'changelist' %}" class="adm-back-btn" title="返回{{ opts.verbose_name_plural }}列表">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </a>
+            {% endif %}
+            <div>
+                <div class="adm-editor-eyebrow">
+                    <span class="adm-badge adm-badge-secondary">{{ opts.verbose_name }}</span>
+                    <span class="adm-kbd-badge" data-adm-save-kbd>⌘S 快速保存</span>
+                </div>
+                <h1 class="adm-editor-h1">
+                    {% if add %}
+                        新建{{ opts.verbose_name }}
+                    {% else %}
+                        {{ original|truncatechars:48 }}
+                    {% endif %}
+                </h1>
+            </div>
+        </div>
+
+        {% block object-tools %}
+        {% if change and not is_popup %}
+        <ul class="object-tools adm-editor-tools">
+            {% block object-tools-items %}
+                {% change_form_object_tools %}
+            {% endblock %}
+        </ul>
+        {% endif %}
+        {% endblock %}
+    </div>
+    {% endif %}
+
+    <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}{% if form_url %}action="{{ form_url }}" {% endif %}method="post" id="{{ opts.model_name }}_form" novalidate>
+        {% csrf_token %}
+        {% block form_top %}{% endblock %}
+        <div>
+            {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
+            {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
+            {% if save_on_top %}{% block submit_buttons_top %}{% submit_row %}{% endblock %}{% endif %}
+
+            {% if errors %}
+            <p class="errornote">
+                {% blocktranslate count counter=errors|length %}请检查并修正下方标注的 1 项表单错误。{% plural %}请检查并修正下方标注的 {{ counter }} 项表单错误。{% endblocktranslate %}
+            </p>
+            {{ adminform.form.non_field_errors }}
+            {% endif %}
+
+            <div class="adm-editor-grid">
+                <div class="adm-editor-main">
+                    {% block field_sets %}
+                    {% for fieldset in adminform %}
+                        {% if 'adm-inspector' not in fieldset.classes %}
+                            {% include "admin/includes/fieldset.html" with heading_level=2 prefix="fieldset" id_prefix=0 id_suffix=forloop.counter0 %}
+                        {% endif %}
+                    {% endfor %}
+                    {% endblock %}
+
+                    {% block after_field_sets %}{% endblock %}
+
+                    {% block inline_field_sets %}
+                    {% for inline_admin_formset in inline_admin_formsets %}
+                        {% include inline_admin_formset.opts.template %}
+                    {% endfor %}
+                    {% endblock %}
+
+                    {% block after_related_objects %}{% endblock %}
+                </div>
+
+                <aside class="adm-editor-aside" aria-label="属性与发布控制面板">{% for fieldset in adminform %}{% if 'adm-inspector' in fieldset.classes %}{% include "admin/includes/fieldset.html" with heading_level=2 prefix="fieldset" id_prefix=0 id_suffix=forloop.counter0 %}{% endif %}{% endfor %}</aside>
+            </div>
+
+            {% block submit_buttons_bottom %}{% submit_row %}{% endblock %}
+
+            {% block admin_change_form_document_ready %}
+            <script id="django-admin-form-add-constants"
+                    src="{% static 'admin/js/change_form.js' %}"
+                    {% if adminform and add %}
+                        data-model-name="{{ opts.model_name }}"
+                    {% endif %}
+                    async>
+            </script>
+            {% endblock %}
+
+            {% prepopulated_fields_js %}
+        </div>
+    </form>
+</div>
+{% endblock %}

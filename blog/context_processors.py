@@ -1,17 +1,25 @@
+from django.db.models import Count, Q
 from .models import Category, Post
-from django.db.models import Count
 from .forms import SearchForm
 
+
 def common_data(request):
-    """为所有模板提供通用的上下文数据"""
-    # 获取分类列表（按文章数量排序）
-    categories = Category.objects.annotate(post_count=Count('posts')).order_by('-post_count')
+    """为全局模板提供分类统计（仅统计已发布文章）、热门文章与搜索框。"""
+    categories = (
+        Category.objects.annotate(
+            post_count=Count('posts', filter=Q(posts__status='published'))
+        )
+        .order_by('-post_count', 'name')
+    )
 
-    # 获取热门文章列表（按浏览量排序）
-    popular_posts = Post.objects.filter(status='published').order_by('-views')[:5]
+    popular_posts = (
+        Post.objects.filter(status='published')
+        .select_related('author__profile', 'category')
+        .order_by('-views', '-publish')[:5]
+    )
 
-    # 添加搜索表单
-    search_form = SearchForm()
+    initial_query = request.GET.get('query', '') if hasattr(request, 'GET') else ''
+    search_form = SearchForm(initial={'query': initial_query})
 
     return {
         'categories': categories,

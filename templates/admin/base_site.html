@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} · {% endif %}{{ title }} · {{ site_title|default:"创作控制台" }}{% endblock %}
+
+{% block responsive %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/vendor/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin_modern.css' %}?v=16">
+    <script src="{% static 'js/admin_studio.js' %}?v=15" defer></script>
+{% endblock %}
+
+{% block branding %}
+<div class="adm-ambient-backdrop" aria-hidden="true"></div>
+<div id="site-name" class="adm-brand-wrap">
+    <a href="{% url 'admin:index' %}" class="adm-brand-link">
+        <span class="adm-logo-dot">J</span>
+        <span class="adm-brand-text">Jiewen's Blog</span>
+        <span class="adm-studio-pill">CONSOLE</span>
+    </a>
+</div>
+{% if user.is_anonymous %}
+    {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block usertools %}
+{% if has_permission %}
+<div id="user-tools" class="adm-usertools">
+    <a href="/" class="adm-header-pill" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+        <span>访问前台</span>
+    </a>
+    <a href="{% url 'blog:post_create' %}" class="adm-header-pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>前台写作</span>
+    </a>
+
+    {% include "admin/color_theme_toggle.html" %}
+
+    <span class="adm-divider-v"></span>
+
+    <span class="adm-current-user">
+        {% if user.profile and user.profile.image %}
+        <img src="{{ user.profile.image.url }}" alt="{{ user.username }}" class="adm-header-avatar">
+        {% endif %}
+        <strong>{{ user.profile.nickname|default:user.username }}</strong>
+    </span>
+
+    {% if user.has_usable_password %}
+    <a href="{% url 'admin:password_change' %}" class="adm-text-action" title="修改密码">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        <span>改密</span>
+    </a>
+    {% endif %}
+
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="adm-logout-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            <span>退出</span>
+        </button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+<div class="adm-footer">
+    <span>Jiewen's Blog · 创作与内容管理控制台</span>
+    <span>Creative Tim UI Design System · Django 5.2</span>
+</div>
+{% endblock %}
